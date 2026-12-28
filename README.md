@@ -69,11 +69,18 @@ the setting was missing or differed from the policy for this lab.
 - How to compare a response against a defined policy and verify a change.
 - How to export the same results to JSON for programs and Markdown for readers.
 
-## Scope and next step
+## Scope 
 
 This auditor checks two fixed localhost routes over HTTP. It uses a dummy
 cookie and does not save its value. The results apply to the three settings
 listed above.
 
-Next milestone: add automated tests for missing and unexpected headers,
-cookie attributes, and connection timeouts.
+## Run the tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+The six test cases cover expected, missing, and unexpected headers,
+cookie handling with and without `HttpOnly`, and a simulated timeout.
+The tests run without starting the FastAPI server..
