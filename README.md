@@ -1,43 +1,79 @@
 # HTTP Security Header Auditor
 
-A Python and FastAPI learning project that compares HTTP response headers
-and cookie settings on two routes in a local web app.
+A Python and FastAPI project that checks HTTP response headers and cookie
+attributes on a local demo app. It compares two routes and saves the results
+as JSON and Markdown.
 
-## What the demo shows
+## What it checks
 
-`/before` and `/after` return the same JSON and HTTP status. `/after` adds
-`X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, and the
-`HttpOnly` attribute on a dummy cookie. The exercise shows how to inspect
-those differences in browser DevTools and then check them using Python.
+| Check | Expected setting | Purpose |
+| --- | --- | --- |
+| `X-Content-Type-Options` | `nosniff` | Tells the browser to respect the declared content type. |
+| `Cache-Control` | `no-store` | Tells HTTP caches to avoid storing the sample response. |
+| `lab_session` cookie | `HttpOnly` | Prevents browser JavaScript from reading the dummy cookie. |
 
-## Run locally on Windows
+The `/before` and `/after` routes return the same JSON body and `200 OK`.
+The difference is in their response settings. This demonstrates how a
+response can work normally while a required security setting is missing.
 
-From the project folder in PowerShell:
+## Project files
+
+| File | Purpose |
+| --- | --- |
+| `app.py` | Runs the local FastAPI server and defines the two demo routes. |
+| `audit.py` | Requests both routes, checks their settings, and generates reports. |
+| `requirements.txt` | Lists the Python dependencies. |
+| `reports/header-audit.md` | Shows a side-by-side comparison for readers. |
+| `reports/header-audit.json` | Records the HTTP status and expected and observed values for each check. |
+
+## Run on Windows
+
+Open PowerShell in the project folder. Create a virtual environment and
+install the dependencies:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Start the FastAPI server and leave this terminal open:
+
+```powershell
 .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Open these routes in your browser:
+Open a second PowerShell terminal in the same project folder and run:
 
-- `http://127.0.0.1:8000/` — check that the app is running.
-- `http://127.0.0.1:8000/before` — view the baseline response.
-- `http://127.0.0.1:8000/after` — view the response with the lab settings applied.
+```powershell
+.\.venv\Scripts\python.exe audit.py
+```
 
-Open DevTools → Network, reload each page, and compare the response headers.
-Press Ctrl+C in PowerShell to stop the server.
+Open the [Markdown report](reports/header-audit.md) or the
+[JSON report](reports/header-audit.json). Each successful run replaces
+both files. Press Ctrl+C in the first terminal to stop the server.
 
-## Project progress
+## Expected results
 
-- [x] Add local FastAPI routes for the comparison.
-- [ ] Build a Python checker for the two localhost responses.
-- [ ] Export before-and-after results to JSON and Markdown.
-- [ ] Add tests for missing headers, unexpected values, and timeouts.
+| Route | HTTP status | Audit result |
+| --- | --- | --- |
+| `/before` | `200 OK` | Three `REVIEW` results |
+| `/after` | `200 OK` | Three `PASS` results |
 
-## Scope
+`PASS` means the response matches the expected setting. `REVIEW` means
+the setting was missing or differed from the policy for this lab.
 
-This lab runs over HTTP on localhost and uses fictional data and a dummy
-cookie. The checks describe the responses in this exercise. HTTPS-only
-settings and broader application security are outside its scope.
+## What I learned
+
+- How to inspect HTTP response headers in browser DevTools and Python.
+- How to use HTTPX to make requests to a local FastAPI service.
+- How to compare a response against a defined policy and verify a change.
+- How to export the same results to JSON for programs and Markdown for readers.
+
+## Scope and next step
+
+This auditor checks two fixed localhost routes over HTTP. It uses a dummy
+cookie and does not save its value. The results apply to the three settings
+listed above.
+
+Next milestone: add automated tests for missing and unexpected headers,
+cookie attributes, and connection timeouts.
