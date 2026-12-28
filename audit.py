@@ -1,4 +1,5 @@
 import httpx
+from http.cookies import CookieError, SimpleCookie
 
 BASE_URL = "http://127.0.0.1:8000"
 
@@ -6,6 +7,27 @@ EXPECTED_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Cache-Control": "no-store",
 }
+
+def check_session_cookie(response):
+    for header in response.headers.get_list("set-cookie"):
+        cookies = SimpleCookie()
+        try:
+            cookies.load(header)
+        except CookieError:
+            print("  REVIEW | Could not parse a Set-Cookie header")
+            continue
+
+        session = cookies.get("lab_session")
+        if session is None:
+            continue
+
+        if session["httponly"]:
+            print("  PASS | lab_session has HttpOnly")
+        else:
+            print("  REVIEW | lab_session is missing HttpOnly")
+        return
+
+    print("  REVIEW | Expected lab_session cookie was not found")
 
 
 def audit_route(client, route):
@@ -18,6 +40,8 @@ def audit_route(client, route):
         result = "PASS" if actual == expected else "REVIEW"
         value = actual if actual is not None else "(missing)"
         print(f"  {result} | {name} | found {value} | expected {expected}")
+
+    
 
 
 def main():
