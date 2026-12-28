@@ -1,0 +1,50 @@
+[
+  {
+    "route": "/before",
+    "status": 200,
+    "checks": [
+      {
+        "name": "X-Content-Type-Options",
+        "result": "REVIEW",
+        "expected": "nosniff",
+        "actual": null
+      },
+      {
+        "name": "Cache-Control",
+        "result": "REVIEW",
+        "expected": "no-store",
+        "actual": null
+      },
+      {
+        "name": "lab_session HttpOnly",
+        "result": "REVIEW",
+        "expected": "Present",
+        "actual": "Missing"
+      }
+    ]
+  },
+  {
+    "route": "/after",
+    "status": 200,
+    "checks": [
+      {
+        "name": "X-Content-Type-Options",
+        "result": "PASS",
+        "expected": "nosniff",
+        "actual": "nosniff"
+      },
+      {
+        "name": "Cache-Control",
+        "result": "PASS",
+        "expected": "no-store",
+        "actual": "no-store"
+      },
+      {
+        "name": "lab_session HttpOnly",
+        "result": "PASS",
+        "expected": "Present",
+        "actual": "Present"
+      }
+    ]
+  }
+]
